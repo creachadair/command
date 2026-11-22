@@ -362,14 +362,12 @@ func (p PanicError) Value() any { return p.value }
 // For any other error the exit code is 1.
 func RunOrFail(env *Env, rawArgs []string) {
 	if err := Run(env, rawArgs); err != nil {
-		var uerr UsageError
-		if errors.As(err, &uerr) {
+		if uerr, ok := errors.AsType[UsageError](err); ok {
 			log.Printf("Error: %s", uerr.Message)
 			uerr.Env.Command.HelpInfo(env.hflag).WriteUsage(uerr.Env)
 		} else if !errors.Is(err, ErrRequestHelp) {
 			log.Printf("Error: %v", err)
-			var pe PanicError
-			if errors.As(err, &pe) {
+			if pe, ok := errors.AsType[PanicError](err); ok {
 				log.Printf("Stack trace from panic:\n%s", pe.Stack())
 			}
 			os.Exit(1)
